@@ -166,6 +166,7 @@ TEXTOS = {
         "rodape_termos": "Termos",
         "rodape_privacidade": "Privacidade",
         "rodape_contato": "Contato",
+        "wa_texto": "Vim das ferramentas do RD OS.\nOlá!",  # 1ª linha = origem, para o Rodrigo saber de onde veio
         # usados pelo JavaScript
         "js": {
             "antes": "ANTES",
@@ -331,6 +332,7 @@ TEXTOS = {
         "rodape_termos": "Términos",
         "rodape_privacidade": "Privacidad",
         "rodape_contato": "Contacto",
+        "wa_texto": "Vim das ferramentas do RD OS (espanhol).\n¡Hola!",
         "js": {
             "antes": "ANTES",
             "depois": "DESPUÉS",
@@ -494,6 +496,7 @@ TEXTOS = {
         "rodape_termos": "Terms",
         "rodape_privacidade": "Privacy",
         "rodape_contato": "Contact",
+        "wa_texto": "Vim das ferramentas do RD OS (inglês).\nHi!",
         "js": {
             "antes": "BEFORE",
             "depois": "AFTER",

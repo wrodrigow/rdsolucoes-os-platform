@@ -183,7 +183,7 @@
         </a>
         <p class="footer-brand-desc">Sistema profissional para gestão de orçamentos, ordens de serviço e controle financeiro. 100% offline, licença vitalícia.</p>
         <div class="footer-social" style="margin-top:20px;">
-          <a href="#" title="WhatsApp" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+          {% if site_cfg and site_cfg.get('site_whatsapp') %}<a href="https://wa.me/{{ site_cfg.get('site_whatsapp') }}?text=Vim%20do%20site%20do%20RD%20OS.%0AOl%C3%A1!" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>{% endif %}
           <a href="#" title="Instagram" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
           <a href="mailto:{{ site_cfg.get('site_email_contato','') }}" title="E-mail" aria-label="E-mail"><i class="fa-solid fa-envelope"></i></a>
         </div>
@@ -234,7 +234,7 @@
 {% endblock %}
 
 {% if site_cfg and site_cfg.get('site_whatsapp') %}
-<a href="https://wa.me/{{ site_cfg.get('site_whatsapp') }}?text=Olá!%20Tenho%20interesse%20no%20RD%20Soluções%20OS."
+<a href="https://wa.me/{{ site_cfg.get('site_whatsapp') }}?text={% block wa_texto %}Vim%20do%20site%20do%20RD%20OS.%0AOl%C3%A1!%20Tenho%20interesse%20no%20RD%20Solu%C3%A7%C3%B5es%20OS.{% endblock %}"
    target="_blank" rel="noopener" aria-label="Falar no WhatsApp"
    style="position:fixed;bottom:24px;right:24px;z-index:9998;width:56px;height:56px;background:#25d366;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,0.45);transition:transform 0.2s,box-shadow 0.2s;"
    onmouseover="this.style.transform='scale(1.1)';this.style.boxShadow='0 6px 28px rgba(37,211,102,0.6)'"

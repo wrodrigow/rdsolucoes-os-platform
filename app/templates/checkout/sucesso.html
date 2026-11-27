@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Compra Aprovada! — RD OS{% endblock %}
 {% block footer %}{% endblock %}
+{% block wa_texto %}Vim%20do%20RD%20OS%20(compra%20conclu%C3%ADda).%0AOl%C3%A1!{% endblock %}
 
 {% block content %}
 <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:100px 24px 60px;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(16,185,129,0.1) 0%,transparent 60%),var(--dark);">
@@ -87,7 +88,7 @@
 
     <p style="margin-top:24px;font-size:0.85rem;color:var(--text-muted);">
       Precisa de ajuda? <a href="{{ url_for('client.suporte') }}">Acesse o suporte</a> ou fale no
-      <a href="https://wa.me/{{ site_cfg.get('site_whatsapp','') }}" target="_blank" rel="noopener">WhatsApp</a>.
+      <a href="https://wa.me/{{ site_cfg.get('site_whatsapp','') }}?text=Vim%20do%20RD%20OS%20(compra%20conclu%C3%ADda).%0AOl%C3%A1!" target="_blank" rel="noopener">WhatsApp</a>.
     </p>
   </div>
 </div>

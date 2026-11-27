@@ -96,7 +96,7 @@
     <nav aria-label="{{ t.rodape_texto }}">
       <a href="{{ url_for('ferramentas.termos') }}">{{ t.rodape_termos }}</a>
       <a href="{{ url_for('main.privacidade') }}">{{ t.rodape_privacidade }}</a>
-      <a href="https://wa.me/{{ site_cfg.get('site_whatsapp') or '5511941579827' }}" rel="noopener">{{ t.rodape_contato }}</a>
+      <a href="https://wa.me/{{ site_cfg.get('site_whatsapp') or '5511941579827' }}?text={% if t.wa_texto %}{{ t.wa_texto | urlencode }}{% else %}Vim%20das%20ferramentas%20do%20RD%20OS.%0AOl%C3%A1!{% endif %}" rel="noopener">{{ t.rodape_contato }}</a>
     </nav>
   </div>
 </footer>
