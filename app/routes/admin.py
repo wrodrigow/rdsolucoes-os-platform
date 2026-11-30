@@ -496,7 +496,9 @@ def configuracoes():
         flash("Configurações salvas!", "success")
         return redirect(url_for("admin.configuracoes"))
 
-    cfg = SiteConfig.get_all()
+    # fresco: o formulário mostra o que está no banco agora, nunca o cache do outro worker
+    # (salvar de novo a partir de valores velhos desfaria a mudança recém-gravada)
+    cfg = SiteConfig.get_all(fresco=True)
     return render_template("admin/configuracoes.html", cfg=cfg)
 
 

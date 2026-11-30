@@ -93,7 +93,7 @@ def marco_zero():
     """Momento a partir do qual o painel conta (botão "Zerar a contagem"). Nada é
     apagado: o que veio antes só deixa de entrar nos números."""
     from ..models.site_config import SiteConfig
-    bruto = (SiteConfig.get(CHAVE_MARCO) or "").strip()
+    bruto = (SiteConfig.get(CHAVE_MARCO, fresco=True) or "").strip()   # painel do admin: o valor de agora
     if not bruto:
         return None
     try:

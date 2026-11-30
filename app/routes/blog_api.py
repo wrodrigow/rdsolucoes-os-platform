@@ -47,7 +47,7 @@ def artigos():
     if not _token_valido():
         return jsonify({"erro": "não autorizado"}), 401
 
-    if request.method == "GET":
+    if request.method != "POST":                # GET e HEAD listam; só POST grava
         registros = BlogArticle.query.order_by(BlogArticle.published_at.desc()).all()
         return jsonify([
             {"slug": a.slug, "title": a.title, "category": a.category,

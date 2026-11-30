@@ -47,11 +47,13 @@ def sistema():
     # redirecionado pelo próprio site (depois de sair da conta ou de um acesso negado).
     from flask import session
     from flask_login import current_user
+    # lido antes de gravar a visita: vai na mesma transação do INSERT (depois do commit
+    # seria outra transação, com mais idas e voltas ao banco)
+    keys_disponiveis = Key.total_disponiveis()
     redirecionado = session.pop("sem_visita", None)
     if not (redirecionado or request.method == "HEAD" or getattr(current_user, "is_admin", False)):
         from ..models.traffic_event import TrafficEvent
         TrafficEvent.registrar("sistema_view", request, produto="rd_os", slug="sistema")
-    keys_disponiveis = Key.total_disponiveis()
     cfg = SiteConfig.get_all()
     return render_template("marketing/home.html",
                            keys_disponiveis=keys_disponiveis, cfg=cfg)
@@ -103,6 +105,7 @@ def contato():
 def lp():
     """Landing page de conversão (tráfego pago) — sem menu, um único CTA."""
     from ..models.traffic_event import TrafficEvent
+    keys_disponiveis = Key.total_disponiveis()      # antes do commit da visita: mesma transação
     TrafficEvent.registrar("lp_view", request)
 
     # Sem preço "De": nunca houve um preço anterior praticado (decisão do Rodrigo, 28/09/2026)
@@ -112,7 +115,6 @@ def lp():
     def _fmt(v):
         return f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
-    keys_disponiveis = Key.total_disponiveis()
     return render_template(
         "marketing/lp.html",
         preco=preco,

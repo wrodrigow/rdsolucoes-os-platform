@@ -36,10 +36,13 @@ def gestao_required(fn):
     return wrapped
 
 
-@bp.app_context_processor
+@bp.context_processor
 def _injetar_empresa():
     """Nome da empresa no cabeçalho da sidebar. Silencioso em caso de erro
-    (ex.: primeiro boot antes das tabelas existirem) pra não derrubar página."""
+    (ex.: primeiro boot antes das tabelas existirem) pra não derrubar página.
+
+    Só nas páginas da Gestão (único lugar que usa empresa_nome, em base_gestao.html):
+    antes rodava em toda página do site e custava uma consulta ao banco em cada uma."""
     try:
         empresa = db.session.get(ErpEmpresa, 1)
         return {"empresa_nome": empresa.nome if empresa else None}

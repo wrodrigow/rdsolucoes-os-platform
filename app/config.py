@@ -13,6 +13,9 @@ class Config:
     SQLALCHEMY_DATABASE_URI = _db_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+    # Segundos que cada processo guarda o SiteConfig na memória (ver models/site_config.py).
+    # Mudança feita no admin aparece na hora no worker que gravou e em até este tempo no outro.
+    SITE_CONFIG_CACHE_TTL = int(os.environ.get("SITE_CONFIG_CACHE_TTL", 30))
 
     # Flask-WTF
     WTF_CSRF_ENABLED = True

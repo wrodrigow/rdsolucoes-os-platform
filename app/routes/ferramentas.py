@@ -834,7 +834,7 @@ def resgatar():
     inventados nem aplica o código na conta de outra pessoa, e a resposta é a
     mesma para qualquer e-mail (não revela quem tem conta ou quem é admin)."""
     codigo_txt = fs.normalizar_codigo(request.values.get("c") or request.form.get("codigo"))
-    if request.method == "GET":
+    if request.method != "POST":                # GET e HEAD mostram a página (HEAD não é envio de formulário)
         _registrar("lp_view", "pro-codigo", codigo_txt or None)
         resp = make_response(render_template(
             "ferramentas/pro_codigo.html", codigo=codigo_txt, ja_tem=fs.tem_pro(current_user),

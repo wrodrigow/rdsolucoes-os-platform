@@ -18,12 +18,17 @@
   <meta property="og:description" content="{% block og_desc %}Sistema completo para orçamentos, ordens de serviço e controle financeiro. Licença vitalícia. Sem mensalidade.{% endblock %}"/>
   <meta property="og:url" content="{{ config['BASE_URL'] }}{{ request.path }}"/>
   <meta property="og:site_name" content="RD OS"/>
-  <meta property="og:image" content="{{ url_for('static', filename='img/og-image.png') }}"/>
+  {# URL absoluta com o domínio de produção (BASE_URL): redes sociais não aceitam caminho relativo #}
+  {% set og_image_url = config['BASE_URL'].rstrip('/') ~ url_for('static', filename='img/og-image.png') %}
+  <meta property="og:image" content="{{ og_image_url }}"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="{% block tw_title %}RD OS{% endblock %}"/>
   <meta name="twitter:description" content="{% block tw_desc %}Sistema profissional para gestão de orçamentos e ordens de serviço. R$297 vitalício.{% endblock %}"/>
+  <meta name="twitter:image" content="{{ og_image_url }}"/>
 
   <!-- Schema.org -->
   <script type="application/ld+json">

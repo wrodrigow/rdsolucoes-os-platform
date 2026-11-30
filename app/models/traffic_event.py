@@ -173,9 +173,26 @@ class TrafficEvent(db.Model):
             detalhe=(detalhe or "")[:300] or None,
             origem=(origem or "")[:60] or None,
         )
-        db.session.add(ev)
+        # Banco em São Paulo, servidor em Oregon: cada ida e volta custa ~180 ms. Duas coisas
+        # deixam este commit no meio da requisição mais barato, sem mudar o que é gravado:
+        # 1) a página que grava a visita quase sempre lê o SiteConfig logo depois; se o cache
+        #    venceu, a leitura vai AQUI, na mesma transação do INSERT (depois do commit ela
+        #    abriria outra transação: BEGIN + SELECT 1 do pre_ping + consulta + ROLLBACK);
+        # 2) o commit não expira os objetos já lidos (usuário logado, pedido): sem isso cada
+        #    um voltava ao banco no primeiro acesso depois do commit, só para reler o mesmo valor.
         try:
-            db.session.commit()
+            from .site_config import SiteConfig
+            SiteConfig.aquecer_cache()
         except Exception:
-            db.session.rollback()
+            pass                        # se o banco falhou, o commit abaixo falha e desfaz como antes
+        db.session.add(ev)
+        sessao = db.session()
+        expirar = sessao.expire_on_commit
+        sessao.expire_on_commit = False
+        try:
+            sessao.commit()
+        except Exception:
+            sessao.rollback()
+        finally:
+            sessao.expire_on_commit = expirar
         return ev
