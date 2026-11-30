@@ -6,7 +6,7 @@
 
 <div style="padding:14px 18px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);border-radius:8px;margin-bottom:20px;color:#b91c1c;font-size:0.88rem;">
   <i class="fa-solid fa-triangle-exclamation"></i>
-  <strong>Ação irreversível.</strong> Isso remove permanentemente todos os logs de atividade, todos os
+  <strong>Ação irreversível.</strong> Isso remove permanentemente os logs de atividade (menos os de pagamento duplicado e os do kit de laudo), todos os
   eventos de tráfego coletados até agora e os pedidos abaixo (incluindo a venda simulada/fictícia e
   qualquer tentativa de compra pendente ou cancelada). Vendas realmente aprovadas com pagamento de
   verdade <strong>não</strong> aparecem nesta lista e não serão afetadas.
@@ -17,7 +17,7 @@
     <div class="adm-card-title">O que será removido</div>
   </div>
   <ul style="font-size:0.9rem;line-height:1.9;margin:0;padding-left:20px;">
-    <li><strong>{{ total_logs }}</strong> registro(s) em Logs de Atividade</li>
+    <li><strong>{{ total_logs }}</strong> registro(s) em Logs de Atividade (ficam os de pagamento duplicado e os do kit de laudo, que começam com "kit_")</li>
     <li><strong>{{ total_traffic_events }}</strong> evento(s) no painel de Tráfego (Ads)</li>
     <li><strong>{{ pedidos_teste|length }}</strong> pedido(s) de teste/incompletos (listados abaixo)</li>
   </ul>

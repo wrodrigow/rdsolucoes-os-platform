@@ -290,9 +290,16 @@ def pagina_inicio(origem_padrao=None):
         og_image=_url_absoluta("static", filename="ferramentas/og-antes-depois-pt.jpg"),
         json_ld=_json_ld_doc(d, _url_absoluta("ferramentas.inicio"), "Ferramentas para prestador de serviço"),
         aba_atual=None, chegada=_chegada(_origem_do_link()),
+        kit_preco_fmt=_preco_kit_formatado(),
     )
     resp = make_response(render_template("ferramentas/hub.html", **contexto))
     return _sem_cache(resp) if current_user.is_authenticated else resp
+
+
+def _preco_kit_formatado():
+    """Preço do kit de laudo para a chamada na página única (produto pago, à parte das ferramentas)."""
+    from ..services.kit_service import preco_kit_formatado
+    return preco_kit_formatado()
 
 
 # ---------------------------------------------------------------------- endereços curtos (marca d'água, PDF, parceiros)
@@ -1101,8 +1108,14 @@ def sair():
 
 @bp.route("/ferramentas/termos")
 def termos():
+    from ..services import kit_service as ks
     return render_template("ferramentas/termos.html", preco_fmt=fs.preco_pro_formatado(),
-                           canonical=_url_absoluta("ferramentas.termos"))
+                           canonical=_url_absoluta("ferramentas.termos"),
+                           kit_preco_fmt=ks.preco_kit_formatado(), kit_max_downloads=ks.MAX_DOWNLOADS,
+                           kit_aviso=ks.AVISO_KIT, kit_qtd_itens=len(ks.ITENS_KIT),
+                           kit_itens_resumo=ks.itens_kit_resumo(), kit_email_contato=ks.EMAIL_CONTATO_KIT,
+                           kit_whatsapp=ks.link_whatsapp_kit("Quero falar sobre a compra do kit."),
+                           kit_ancora=ks.TERMOS_ANCORA_KIT)
 
 
 from flask_wtf.csrf import CSRFError  # noqa: E402

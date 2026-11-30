@@ -127,6 +127,13 @@ def _processar_pagamento(payment_id: str):
                 db.session.commit()
                 if revogar_pro(order):
                     Log.registrar("pro_revogado", f"order={order.numero_pedido} status={status_mp}", user_id=order.user_id)
+            # Kit de laudo: reembolso ou estorno cancela o link de download.
+            from ..services.kit_service import eh_pedido_kit, revogar_kit
+            if eh_pedido_kit(order):
+                order.status = "refunded"
+                db.session.commit()
+                if revogar_kit(order):
+                    Log.registrar("kit_revogado", f"order={order.numero_pedido} status={status_mp}", user_id=order.user_id)
         Log.registrar("webhook_mp", f"payment={payment_id} status={status_mp} order={order_id}")
         return
 
@@ -141,6 +148,19 @@ def _processar_pagamento(payment_id: str):
         if pago + 0.01 < float(order.valor):
             current_app.logger.error(f"Pro {order.numero_pedido}: pago {pago} menor que {order.valor}. Não liberado.")
             Log.registrar("pro_valor_divergente", f"order={order.numero_pedido} pago={pago} valor={order.valor}")
+            return
+
+    # Kit de laudo: o valor pago também tem que cobrir o pedido
+    from ..services.kit_service import eh_pedido_kit
+    pedido_kit = eh_pedido_kit(order)
+    if pedido_kit:
+        try:
+            pago_kit = float(dados.get("transaction_amount") or 0)
+        except (TypeError, ValueError):
+            pago_kit = 0.0
+        if pago_kit + 0.01 < float(order.valor):
+            current_app.logger.error(f"Kit {order.numero_pedido}: pago {pago_kit} menor que {order.valor}. Não liberado.")
+            Log.registrar("kit_valor_divergente", f"order={order.numero_pedido} pago={pago_kit} valor={order.valor}")
             return
 
     # Aprovação atômica: o Mercado Pago avisa mais de uma vez (IPN + webhook, e o
@@ -169,6 +189,18 @@ def _processar_pagamento(payment_id: str):
             enviar_confirmacao_pro(order, user, set_password_url=_link_definir_senha(user))
             Log.registrar("compra_aprovada_pro", f"order={order.numero_pedido} user={user.email}", user_id=user.id)
             current_app.logger.info(f"Pro das ferramentas liberado: {order.numero_pedido} para {user.email}")
+            return
+
+        # Kit de laudo: cria o link de download e manda por e-mail. Sem chave do
+        # desktop e sem link de senha (o kit não precisa de login).
+        if pedido_kit:
+            from ..services.kit_service import liberar_kit
+            from ..services.email_service import enviar_kit_laudo
+            link = liberar_kit(order)
+            if not enviar_kit_laudo(order, user, link):
+                Log.registrar("kit_email_falhou", f"order={order.numero_pedido} user={user.email}", user_id=user.id)
+            Log.registrar("compra_aprovada_kit", f"order={order.numero_pedido} user={user.email}", user_id=user.id)
+            current_app.logger.info(f"Kit de laudo liberado: {order.numero_pedido} para {user.email}")
             return
 
         license_ = assign_key(order)

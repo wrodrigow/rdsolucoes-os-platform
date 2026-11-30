@@ -36,6 +36,8 @@ SITES = [
      "endereco": "rdsolucoes.eco.br/serralheria"},
     {"chave": "sites", "nome": "Criação de sites", "produtos": ("sites",),
      "endereco": "rdsolucoes.eco.br/criacao-de-sites"},
+    {"chave": "kit", "nome": "Kit de laudo", "produtos": ("kit",),
+     "endereco": "rdos…/kit-laudo-caixa-dagua"},
 ]
 SITE_DO_PRODUTO = {p: s["chave"] for s in SITES for p in s["produtos"]}
 PRODUTOS = tuple(SITE_DO_PRODUTO)
@@ -53,7 +55,11 @@ ACOES = {
                     ("Viram as dúvidas", ("faq_view",))],
     "sites": [("Cliques no WhatsApp", ("whatsapp_click",)), ("Abriram um exemplo", ("portfolio_click",)),
               ("Viram as dúvidas", ("faq_view",))],
+    # vendas do kit vêm dos pedidos aprovados (o webhook aprova mesmo sem a pessoa voltar à página)
+    "kit": [("Checkouts iniciados", ("checkout_start",)), ("Vendas aprovadas", "pedidos_kit"),
+            ("Downloads do kit", ("download",))],
 }
+VENDAS_KIT = "pedidos_kit"                      # marcador em ACOES: conta pedidos, não eventos
 
 EVENTOS_LABEL = {
     "lp_view": "Visita", "sistema_view": "Visita", "whatsapp_click": "Clique no WhatsApp", "faq_view": "Viu o FAQ",
@@ -65,7 +71,7 @@ EVENTOS_LABEL = {
     "checkout_start": "Abriu o pagamento", "checkout_success": "Pagamento aprovado", "checkout_fail": "Pagamento falhou",
     "resgatou_codigo": "Resgatou código", "pediu_codigo": "Pediu código", "lista_espera": "Lista de espera",
     "lp_viu_oferta": "Viu a oferta", "lp_form_focus": "Começou o formulário", "lp_cta_hero": "Clicou no botão",
-    "lp_cta_bar": "Clicou na barra", "lp_whatsapp": "Clique no WhatsApp",
+    "lp_cta_bar": "Clicou na barra", "lp_whatsapp": "Clique no WhatsApp", "download": "Baixou o kit",
 }
 
 PAGINAS_FERRAMENTAS = {
@@ -76,6 +82,7 @@ PAGINAS_FERRAMENTAS = {
 ORIGENS_LINK = {
     "marca": "Marca d'água da arte", "marca-es": "Marca d'água da arte (es)", "marca-en": "Marca d'água da arte (en)",
     "pdf-orc": "PDF de orçamento", "pdf-os": "PDF de ordem de serviço", "raiz": "Digitou o endereço",
+    "hub-ferramentas": "Chamada do kit na página das ferramentas",
 }
 REF_RE = re.compile(r"ref:([A-Za-z0-9.\-]+)")
 CHAVE_MARCO = "acessos_marco_zero"             # SiteConfig: "contar a partir de" (ISO, UTC); vazio = tudo
@@ -195,6 +202,8 @@ def pagina_da_visita(ev, titulos_blog):
         return "Serralheria (página)"
     if produto == "sites":
         return "Criação de sites (página)"
+    if produto == "kit":
+        return "Kit de laudo (página)"
     return str(slug or ev.get("path") or produto)[:80]
 
 
@@ -300,6 +309,25 @@ def resumo(periodo="7", agora=None):
             return None                          # sem base para comparar (não é "+100%")
         return round((atual - antes) / antes * 100)
 
+    # vendas aprovadas do kit (pedidos, não eventos), no período e no anterior
+    from ..models.kit import KitPedido
+    kit_ids = {o for (o,) in db.session.query(KitPedido.order_id)}
+
+    def vendas_kit(ini, fim_, fim_inclusivo=True):
+        q = Order.query.filter(Order.status == "approved", Order.id.in_(db.session.query(KitPedido.order_id)),
+                               Order.approved_at >= _naive(ini),
+                               Order.approved_at <= _naive(fim_) if fim_inclusivo else Order.approved_at < _naive(fim_),
+                               or_(Order.mp_payment_id.is_(None), Order.mp_payment_id != "SIMULADO"))
+        return q.count()
+
+    kit_atual = vendas_kit(inicio, fim)
+    kit_antes = 0 if sem_comparacao else vendas_kit(inicio_ant, fim_ant, fim_inclusivo=False)
+
+    def valor_acao(c, k, evs, anterior=False):
+        if evs == VENDAS_KIT:
+            return kit_antes if anterior else kit_atual
+        return sum(c[k][e] for e in evs)
+
     cartoes = []
     for s in SITES:
         k = s["chave"]
@@ -309,8 +337,8 @@ def resumo(periodo="7", agora=None):
             "chave": k, "nome": s["nome"], "endereco": s["endereco"],
             "visitas": v_atual, "visitas_ant": v_antes, "variacao": variacao(v_atual, v_antes),
             "unicos": unicos.get(k, 0), "unicos_ant": unicos_ant.get(k, 0),
-            "acoes": [{"rotulo": r, "valor": sum(cont[k][e] for e in evs),
-                       "anterior": sum(cont_ant[k][e] for e in evs)} for r, evs in ACOES[k]],
+            "acoes": [{"rotulo": r, "valor": valor_acao(cont, k, evs),
+                       "anterior": valor_acao(cont_ant, k, evs, anterior=True)} for r, evs in ACOES[k]],
             "serie": list(serie[k].values()),
         })
 
@@ -334,11 +362,11 @@ def resumo(periodo="7", agora=None):
 
     # ------------------------------------------------ vendas aprovadas no período (sem a "venda simulada" do admin)
     pro_ids = {o for (o,) in db.session.query(FerrPedidoPro.order_id)}
-    vendas = {"pro": 0, "desktop": 0, "receita": 0.0}
+    vendas = {"pro": 0, "kit": 0, "desktop": 0, "receita": 0.0}
     for o in (Order.query.filter(Order.status == "approved", Order.approved_at >= _naive(inicio),
                                  Order.approved_at <= _naive(fim),
                                  or_(Order.mp_payment_id.is_(None), Order.mp_payment_id != "SIMULADO"))):
-        vendas["pro" if o.id in pro_ids else "desktop"] += 1
+        vendas["pro" if o.id in pro_ids else "kit" if o.id in kit_ids else "desktop"] += 1
         vendas["receita"] += float(o.valor or 0)
 
     # ------------------------------------------------ agora: últimos 30 minutos, independente do período

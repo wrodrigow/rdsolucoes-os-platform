@@ -157,7 +157,8 @@ def health():
 def robots():
     from flask import Response
     base = current_app.config["BASE_URL"]
-    content = f"User-agent: *\nDisallow: /admin/\nDisallow: /auth/\nDisallow: /payment/\nSitemap: {base}/sitemap.xml\n"
+    content = (f"User-agent: *\nDisallow: /admin/\nDisallow: /auth/\nDisallow: /payment/\n"
+               f"Disallow: /kit-laudo-caixa-dagua/baixar/\nSitemap: {base}/sitemap.xml\n")
     return Response(content, mimetype="text/plain")
 
 
@@ -166,7 +167,7 @@ def sitemap():
     from flask import Response
     base = current_app.config["BASE_URL"]
     # a raiz não entra: ela mostra as ferramentas, cujo endereço canônico é /ferramentas
-    pages = ["/ferramentas", "/orcamento", "/ordem-de-servico", "/ferramentas/pro",
+    pages = ["/ferramentas", "/orcamento", "/ordem-de-servico", "/ferramentas/pro", "/kit-laudo-caixa-dagua",
              "/sistema", "/recursos", "/como-funciona", "/planos", "/faq", "/contato"]
     urls = "\n".join(f"  <url><loc>{base}{p}</loc></url>" for p in pages)
 

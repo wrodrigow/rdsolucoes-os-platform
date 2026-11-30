@@ -51,3 +51,8 @@ Thumbs.db
 # Keys file (never commit real keys)
 keys.txt
 keys_*.txt
+
+# Kit de laudo (produto pago): o repositorio e publico, o .zip nunca vai para o GitHub.
+# Vai so o kit.bin (o .zip cifrado, ver scripts/cifrar_kit.py), que NAO e ignorado.
+app/private/kit_laudo/*.zip
+!app/private/kit_laudo/kit.bin

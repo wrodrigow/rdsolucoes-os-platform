@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Seu kit de laudo está liberado — RD Soluções</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f6f9;font-family:'Segoe UI',Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f9;padding:32px 16px;">
+  <tr><td align="center">
+    <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+
+      <tr><td bgcolor="#0c2340" style="background-color:#0c2340;background:linear-gradient(135deg,#0c2340 0%,#0b7c72 100%);border-radius:12px 12px 0 0;padding:32px 40px;text-align:center;">
+        <div style="font-size:26px;font-weight:900;color:#fff;letter-spacing:-0.5px;">Kit Laudo e Certificado</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.8);margin-top:4px;">Modelos de caixa d'água em Word e PDF</div>
+      </td></tr>
+
+      <tr><td style="background:#fff;padding:40px 40px 0;text-align:center;">
+        <div style="width:72px;height:72px;background-color:#0f7a41;border-radius:50%;display:inline-block;line-height:72px;margin-bottom:20px;">
+          <span style="font-size:32px;color:#fff;">✓</span>
+        </div>
+        <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827;">Seu kit está liberado!</h1>
+        <p style="margin:0;font-size:15px;color:#6b7280;">Obrigado pela compra, {{ (user.nome or 'tudo bem').split()[0] }}! É só baixar o arquivo abaixo.</p>
+      </td></tr>
+
+      <tr><td style="background:#fff;padding:32px 40px;">
+
+        <div style="text-align:center;margin-bottom:12px;">
+          <a href="{{ link }}" style="display:inline-block;background-color:#c2410c;color:#ffffff;text-decoration:none;padding:16px 40px;border-radius:10px;font-weight:800;font-size:17px;">
+            Baixar o kit
+          </a>
+        </div>
+        <p style="font-size:12px;color:#6b7280;text-align:center;margin:0 0 28px;">
+          O link vale para até {{ max_downloads }} downloads. Baixe e guarde o arquivo .zip no celular ou no computador.<br>
+          Se o botão não abrir, copie este endereço no navegador:<br>
+          <a href="{{ link }}" style="color:#0b7c72;word-break:break-all;">{{ link }}</a>
+        </p>
+
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
+          <tr><td colspan="2" style="font-weight:700;font-size:14px;color:#374151;padding-bottom:12px;border-bottom:2px solid #e5e7eb;">Detalhes do pedido</td></tr>
+          <tr>
+            <td style="padding:10px 0;font-size:13px;color:#6b7280;border-bottom:1px solid #f3f4f6;">Nº do pedido</td>
+            <td style="padding:10px 0;font-size:13px;color:#111827;font-weight:600;text-align:right;border-bottom:1px solid #f3f4f6;">{{ order.numero_pedido }}</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 0;font-size:13px;color:#6b7280;border-bottom:1px solid #f3f4f6;">Produto</td>
+            <td style="padding:10px 0;font-size:13px;color:#111827;font-weight:600;text-align:right;border-bottom:1px solid #f3f4f6;">{{ order.produto_nome }}</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 0;font-size:13px;color:#6b7280;">Valor pago</td>
+            <td style="padding:10px 0;font-size:14px;color:#0f7a41;font-weight:800;text-align:right;">{{ order.valor_formatado() }}</td>
+          </tr>
+        </table>
+
+        <div style="background:#f9fafb;border-radius:10px;padding:20px 24px;margin-bottom:24px;">
+          <div style="font-weight:700;font-size:14px;color:#374151;margin-bottom:14px;">O que vem no kit</div>
+          {% for texto in itens_kit %}
+          <table cellpadding="0" cellspacing="0" style="margin-bottom:10px;"><tr>
+            <td valign="top" style="width:32px;"><div style="width:24px;height:24px;background:#0b7c72;border-radius:50%;color:#fff;font-size:12px;font-weight:700;text-align:center;line-height:24px;">{{ loop.index }}</div></td>
+            <td style="font-size:13px;color:#374151;padding-top:3px;">{{ texto }}</td>
+          </tr></table>
+          {% endfor %}
+          <p style="margin:12px 0 0;font-size:13px;color:#374151;">Comece pelo guia rápido: ele mostra qual documento usar em cada caso e o que confirmar no seu estado. Os arquivos abrem no Word, no Google Docs e no LibreOffice. Dá para pôr a sua logo e os dados da sua empresa.</p>
+        </div>
+
+        <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:16px 20px;margin-bottom:24px;">
+          <p style="margin:0;font-size:13px;color:#7c2d12;">
+            <strong>Importante:</strong> {{ aviso_kit }}
+          </p>
+        </div>
+
+        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:18px 22px;margin-bottom:24px;text-align:center;">
+          <p style="margin:0 0 12px;font-size:13px;color:#1e3a5f;">
+            <strong>Ferramentas grátis do RD OS:</strong> orçamento, ordem de serviço e antes e depois em PDF ou imagem, direto no celular.
+          </p>
+          <a href="{{ base_url }}/ferramentas" style="display:inline-block;background-color:#0c2340;color:#ffffff;text-decoration:none;padding:11px 26px;border-radius:8px;font-weight:700;font-size:14px;">
+            Abrir as ferramentas grátis
+          </a>
+        </div>
+
+        <p style="font-size:12px;color:#6b7280;text-align:center;margin:0 0 10px;">
+          Não gostou? Você tem 7 dias para desistir e receber o valor de volta, pelo direito de arrependimento.
+          É só escrever para <a href="mailto:{{ suporte_email }}" style="color:#0b7c72;font-weight:600;">{{ suporte_email }}</a>
+          ou <a href="{{ whatsapp_url }}" style="color:#0b7c72;font-weight:600;">chamar no WhatsApp</a>.
+          Com o reembolso, o link de download é cancelado.
+        </p>
+        <p style="font-size:13px;color:#6b7280;text-align:center;margin:0 0 18px;">
+          Dúvidas? Escreva para
+          <a href="mailto:{{ suporte_email }}" style="color:#0b7c72;font-weight:600;">{{ suporte_email }}</a>
+          ou <a href="{{ whatsapp_url }}" style="color:#0b7c72;font-weight:600;">chame no WhatsApp</a>.
+        </p>
+        <p style="font-size:12px;color:#6b7280;text-align:center;margin:0 0 6px;">
+          Termos da compra: <a href="{{ termos_url }}" style="color:#0b7c72;word-break:break-all;">{{ termos_url }}</a>
+        </p>
+        <p style="font-size:12px;color:#6b7280;text-align:center;margin:0;">
+          Vendedor: RD Soluções LTDA, CNPJ 55.849.815/0001-31, São Bernardo do Campo – SP · <a href="mailto:{{ suporte_email }}" style="color:#0b7c72;">{{ suporte_email }}</a>
+        </p>
+      </td></tr>
+
+      <tr><td style="background:#f9fafb;border-radius:0 0 12px 12px;padding:18px 40px;text-align:center;font-size:11px;color:#9ca3af;">
+        {{ mail_footer }}
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

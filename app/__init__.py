@@ -56,6 +56,7 @@ def create_app(env=None):
     from .routes.blog_api import bp as blog_api_bp
     from .routes.gestao import bp as gestao_bp
     from .routes.ferramentas import bp as ferramentas_bp
+    from .routes.kit import bp as kit_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
@@ -67,6 +68,7 @@ def create_app(env=None):
     app.register_blueprint(blog_api_bp, url_prefix="/api/blog")
     app.register_blueprint(gestao_bp, url_prefix="/gestao")
     app.register_blueprint(ferramentas_bp)  # /antes-e-depois, /es/…, /en/…, /ferramentas/…
+    app.register_blueprint(kit_bp)          # /kit-laudo-caixa-dagua (venda e download do kit de laudo)
 
     # Contexto global para templates
     @app.context_processor
@@ -228,6 +230,7 @@ def _seed_initial_data(app):
         "mp_ativo": "1",
         "manutencao_ativa": "0",
         "ferr_pro_preco": "10.00",  # Pro das ferramentas online (pagamento único)
+        "kit_laudo_preco": "27.00",  # Kit Laudo e Certificado de Caixa d'Água (pagamento único)
     }
     for k, v in defaults.items():
         SiteConfig.set_if_missing(k, v)

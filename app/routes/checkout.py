@@ -113,10 +113,13 @@ def direto():
     # Reaproveita pedido pendente recente do mesmo usuário (evita duplicar a cada clique).
     # Ignora pedidos do Pro das ferramentas: sem isso, quem começou a comprar o Pro
     # (R$ 10) e desistiu cairia no pedido errado ao comprar o desktop, e vice-versa.
+    # Pelo mesmo motivo, ignora os pedidos do Kit de laudo (R$ 27).
     from ..models.ferramentas import FerrPedidoPro
+    from ..models.kit import KitPedido
     order = (
         Order.query.filter_by(user_id=user.id, status="pending")
         .filter(~Order.id.in_(db.session.query(FerrPedidoPro.order_id)))
+        .filter(~Order.id.in_(db.session.query(KitPedido.order_id)))
         .order_by(Order.created_at.desc())
         .first()
     )

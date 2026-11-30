@@ -1,0 +1,155 @@
+{% extends "kit/base.html" %}
+
+{% block title %}Modelo de laudo e certificado de caixa d'água (Word) | RD OS{% endblock %}
+{% block description %}Modelos editáveis em Word (relatório e laudo de reparo, certificado e relatório de limpeza, checklist, garantia, orçamento e recibo), com guia e exemplo em PDF.{% endblock %}
+
+{% block seo %}
+<link rel="canonical" href="{{ canonical }}">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="RD OS">
+<meta property="og:title" content="Modelos de laudo e certificado de caixa d'água prontos para editar">
+<meta property="og:description" content="Modelos editáveis em Word (relatório e laudo de reparo, certificado e relatório de limpeza, checklist, garantia, orçamento e recibo), com guia e exemplo preenchido em PDF. {{ preco_fmt }}, pagamento único.">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ og_image }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{{ json_ld|tojson }}</script>
+{% endblock %}
+
+{% block conteudo %}
+<section class="kl-abertura envoltorio pagina-estreita">
+  <p class="olho">Kit de modelos · Word e PDF</p>
+  <h1>Modelos de laudo e certificado de caixa d'água prontos para editar</h1>
+  <p class="lead">Modelos editáveis em Word, com guia e exemplo preenchido em PDF. Servem para entregar ao síndico um documento que identifica cada caixa, mostra o antes e depois e registra o que foi feito. Inclui a versão em relatório de execução do serviço, para quem não tem registro em conselho.</p>
+  <div class="kl-preco">
+    <p><b>{{ preco_fmt }}</b><span>pagamento único</span></p>
+    <a class="botao principal" href="#comprar">Comprar o kit</a>
+  </div>
+  <p class="kl-aviso">{{ aviso_kit }}</p>
+  <p class="kl-publico">Para encanadores, empresas de limpeza de caixa d'água, manutenção predial e zeladoria.</p>
+</section>
+
+<section class="secao envoltorio pagina-estreita" aria-labelledby="kl-conteudo">
+  <h2 id="kl-conteudo">O que vem no kit</h2>
+  <p class="kl-intro">São modelos prontos para preencher, baseados em normas e orientações oficiais, com indicação das fontes.</p>
+  <ol class="kl-lista">
+    {% for item in itens_kit %}
+    <li><span>{{ item }}</span></li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="secao envoltorio pagina-estreita" aria-labelledby="kl-diferenca">
+  <h2 id="kl-diferenca">O que o kit tem que um modelo solto da internet não tem</h2>
+  <ul class="kl-marcadores">
+    <li>Nome certo para quem assina: relatório para quem não tem registro e laudo só para profissional registrado.</li>
+    <li>Exemplo preenchido de um serviço real da RD, com fotos de antes, durante e depois.</li>
+    <li>Termo de garantia, orçamento e recibo no mesmo padrão dos outros modelos.</li>
+    <li>Checklist com os itens de segurança de trabalho em altura e espaço confinado.</li>
+    <li>Guia com as normas conferidas e as fontes.</li>
+  </ul>
+</section>
+
+<section class="secao envoltorio pagina-estreita kl-texto" aria-labelledby="kl-laudo-relatorio">
+  <h2 id="kl-laudo-relatorio">Laudo ou relatório?</h2>
+  <p>Laudo de engenharia só tem valor jurídico quando assinado por profissional habilitado, com título e número de registro (Lei 5.194/1966, arts. 13 e 14).</p>
+  <p>Quem não tem registro entrega o relatório de execução do serviço, que descreve o que foi feito.</p>
+  <p>O kit traz os dois: o laudo para profissional registrado (CREA com ART ou CRT com TRT) e o relatório para quem não tem registro.</p>
+  <p>O guia mostra o que confirmar no seu estado.</p>
+</section>
+
+<section class="secao envoltorio" aria-labelledby="kl-amostras">
+  <h2 id="kl-amostras">Veja como são os modelos</h2>
+  <div class="kl-amostras">
+    {% set amostras = [
+      ('amostra-relatorio.png', "Relatório de execução de serviço de reparo, página 1",
+       "Página 1 do modelo de relatório de execução de serviço de reparo de caixa d'água, com campos para cliente e local, reservatório, serviço solicitado, condição encontrada e serviço executado"),
+      ('amostra-exemplo.png', "Exemplo preenchido: serviço real da RD, com fotos de antes, durante e depois",
+       "Página do exemplo preenchido de relatório de reparo, com fotos de antes, durante e depois de um serviço real em caixa d'água"),
+      ('amostra-certificado.png', "Certificado de limpeza e desinfecção",
+       "Página 1 do modelo de certificado de limpeza e desinfecção de reservatório, com campos para empresa e responsável técnico, cliente e reservatório, condições encontradas e serviço executado"),
+      ('amostra-checklist.png', "Checklist de verificação e segurança",
+       "Página 1 do modelo de checklist da caixa d'água, com identificação do reservatório e itens verificados para marcar OK, Não OK ou N/A"),
+    ] %}
+    {% for arquivo, legenda, alt in amostras %}
+    {% set src = url_for('static', filename='kit-laudo/' ~ arquivo) %}
+    <a class="kl-amostra" href="{{ src }}" target="_blank" rel="noopener">
+      <figure>
+        <img src="{{ src }}" width="1200" height="1697" loading="lazy" decoding="async" alt="{{ alt }}">
+        <figcaption><b>{{ legenda }}</b><span class="kl-ampliar">toque para ampliar</span></figcaption>
+      </figure>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="secao envoltorio pagina-estreita kl-texto" aria-labelledby="kl-quem">
+  <h2 id="kl-quem">Feito por quem faz o serviço</h2>
+  <p>A RD Soluções faz reparo por solda e limpeza de caixas d'água em condomínios e empresas na Grande São Paulo.</p>
+  <p>Os modelos seguem a estrutura dos documentos que a RD entrega aos clientes.</p>
+</section>
+
+<section class="secao envoltorio pagina-estreita" id="comprar" aria-labelledby="kl-comprar">
+  <div class="cartao">
+    <h2 id="kl-comprar">Comprar o kit</h2>
+    <p class="preco-grande"><b>{{ preco_fmt }}</b><span>pagamento único</span></p>
+
+    {% if not pagamentos_ativos %}
+      <p class="kl-aviso">{{ aviso_kit }}</p>
+      <p class="aviso">As vendas estão pausadas por alguns minutos. Volte daqui a pouco.</p>
+    {% else %}
+      <form class="form-compra" method="post" action="{{ url_for('kit.comprar') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if current_user.is_authenticated %}
+          <p class="letra-miuda">Você vai comprar com a conta <strong>{{ current_user.email }}</strong>. O link do kit chega nesse e-mail.</p>
+        {% else %}
+          <label class="campo" for="kit-nome">Seu nome
+            <input type="text" id="kit-nome" name="nome" required minlength="3" maxlength="120" autocomplete="name">
+          </label>
+          <label class="campo" for="kit-email">Seu e-mail <span class="ajuda">O link do kit chega nele.</span>
+            <input type="email" id="kit-email" name="email" required maxlength="180" autocomplete="email" inputmode="email">
+          </label>
+          <label class="campo" for="kit-whatsapp">WhatsApp <span class="ajuda">(opcional, para suporte)</span>
+            <input type="tel" id="kit-whatsapp" name="whatsapp" maxlength="20" autocomplete="tel" inputmode="tel">
+          </label>
+        {% endif %}
+        <div class="kl-resumo" role="group" aria-labelledby="kl-resumo-titulo">
+          <h3 id="kl-resumo-titulo">Resumo da compra</h3>
+          <p>Kit Laudo e Certificado de Caixa d'Água: {{ itens_kit|length }} itens em Word e PDF, num arquivo .zip.</p>
+          <p>{{ preco_fmt }} em pagamento único, sem outras taxas, por Pix ou cartão à vista (sem parcelamento), no Mercado Pago.</p>
+          <p>Entrega digital: o download aparece na tela e o link chega no seu e-mail assim que o pagamento é aprovado. O link vale para até {{ max_downloads }} downloads.</p>
+          <p>Você pode desistir em até 7 dias e receber o valor de volta, pedindo por e-mail (<a href="mailto:{{ email_contato_kit }}">{{ email_contato_kit }}</a>) ou <a href="{{ wa_kit('Quero desistir da compra do kit.') }}" rel="noopener">WhatsApp</a>; com o reembolso, o link é cancelado.</p>
+          <p class="kl-aviso">{{ aviso_kit }}</p>
+          <p>Ao comprar, você concorda com os <a href="{{ termos_kit_url }}">termos</a>.</p>
+        </div>
+        <button type="submit" class="botao principal">Comprar por {{ preco_fmt }}</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+
+<section class="secao envoltorio pagina-estreita" aria-labelledby="kl-faq">
+  <h2 id="kl-faq">Dúvidas</h2>
+  <div class="faq">
+    <details><summary>Em que formato vêm os arquivos?</summary><p>Os modelos vêm em Word (.docx), editáveis. O guia e o exemplo preenchido vêm em PDF, e o checklist e as etiquetas vêm em Word e em PDF para imprimir. Vem tudo num arquivo .zip. Os arquivos abrem no Word, no Google Docs e no LibreOffice, e dá para pôr a sua logo.</p></details>
+    <details><summary>Como recebo?</summary><p>Assim que o pagamento é confirmado, o botão de download aparece na tela e o link chega no e-mail que você informar. No Pix, a confirmação costuma ser na hora; no cartão, pode levar alguns minutos. O link vale para até {{ max_downloads }} downloads: baixe e guarde o arquivo.</p></details>
+    <details><summary>Serve para a minha cidade?</summary><p>O guia detalha as regras do estado de SP, da cidade de SP e do estado do RJ e o que vale no país. Para as outras cidades, traz as perguntas certas para fazer à vigilância sanitária e ao conselho do seu estado. Os modelos são editáveis e servem em qualquer lugar.</p></details>
+    <details><summary>Dá para usar no celular?</summary><p>Dá para abrir e preencher no aplicativo do Google Docs ou do Word no celular. Como os modelos têm tabelas e espaço para fotos, no computador é mais rápido. Depois, salve em PDF e envie pelo WhatsApp.</p></details>
+    <details><summary>Posso usar com a marca da minha empresa?</summary><p>Sim. Os modelos editáveis vêm sem a marca da RD: é só pôr a sua logo e os dados da sua empresa.</p></details>
+    <details><summary>Quem pode assinar o certificado de limpeza?</summary><p>Depende do lugar. Os conselhos divergem (CRQ, CRBio e CREA reivindicam a atividade) e a exigência muda por estado e cidade. Por isso o kit traz o certificado, com campos para responsável técnico e ART ou TRT, e o relatório de serviço, para quem não tem. O guia explica o que perguntar à vigilância sanitária e ao conselho do seu estado.</p></details>
+    <details><summary>O kit substitui o responsável técnico ou a licença?</summary><p>Não. O kit traz modelos de documentos. Ele não substitui responsável técnico, ART ou TRT, licenças nem orientação jurídica, quando forem exigidos.</p></details>
+    <details><summary>E se eu não gostar?</summary><p>Você tem 7 dias para desistir e nós devolvemos o valor. Escreva para <a href="mailto:{{ email_contato_kit }}">{{ email_contato_kit }}</a> ou chame no <a href="{{ wa_kit('Quero desistir da compra do kit.') }}" rel="noopener">WhatsApp</a>.</p></details>
+  </div>
+</section>
+
+<section class="secao envoltorio pagina-estreita" aria-labelledby="kl-vendedor">
+  <div class="cartao kl-vendedor">
+    <h2 id="kl-vendedor">Quem vende</h2>
+    <p>RD Soluções LTDA, CNPJ 55.849.815/0001-31, São Bernardo do Campo – SP.</p>
+    <p>E-mail: <a href="mailto:{{ email_contato_kit }}">{{ email_contato_kit }}</a></p>
+    <p>WhatsApp: <a href="{{ wa_kit() }}" rel="noopener">{{ site_cfg.get('site_telefone') or '(11) 94157-9827' }}</a></p>
+  </div>
+</section>
+{% endblock %}

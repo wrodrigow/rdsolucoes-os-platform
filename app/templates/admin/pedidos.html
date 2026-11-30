@@ -67,11 +67,26 @@
             <span style="font-size:0.75rem;">{{ p.created_at.strftime('%H:%M') }}</span>
           </td>
           <td>
+            {% set kp = kits.get(p.id) if kits else None %}
+            {% if kp %}
+            <div style="font-size:0.72rem;color:var(--adm-muted);margin-bottom:4px;">
+              Kit de laudo · {{ kp.downloads or 0 }}/{{ kit_max_downloads }} downloads{% if kp.revogado %} · link cancelado{% endif %}
+            </div>
+            {% endif %}
             {% if p.status == 'approved' %}
             <form method="POST" action="{{ url_for('admin.reenviar_email', order_id=p.id) }}" style="display:inline;">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-              <button type="submit" class="adm-btn adm-btn-info" title="Reenviar e-mail de confirmação" style="font-size:0.75rem;padding:4px 10px;">
+              <button type="submit" class="adm-btn adm-btn-info" title="{{ 'Reenviar o e-mail com o link do kit' if kp else 'Reenviar e-mail de confirmação' }}" style="font-size:0.75rem;padding:4px 10px;">
                 <i class="fa-solid fa-envelope"></i>
+              </button>
+            </form>
+            {% endif %}
+            {% if kp and kp.token %}
+            <form method="POST" action="{{ url_for('admin.kit_zerar_downloads', order_id=p.id) }}" style="display:inline;"
+                  onsubmit="return confirm('Zerar o contador de downloads do kit deste pedido? O cliente volta a ter {{ kit_max_downloads }} downloads no mesmo link.');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+              <button type="submit" class="adm-btn adm-btn-outline" title="Zerar o contador de downloads do kit" style="font-size:0.75rem;padding:4px 10px;">
+                <i class="fa-solid fa-rotate-left"></i> Zerar downloads
               </button>
             </form>
             {% endif %}

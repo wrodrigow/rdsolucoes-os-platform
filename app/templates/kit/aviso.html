@@ -1,0 +1,33 @@
+{% extends "kit/base.html" %}
+
+{% block title %}{% if estado == 'cancelado' %}Download cancelado{% elif estado == 'limite' %}Limite de downloads atingido{% else %}Arquivo em preparação{% endif %} | RD OS{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block conteudo %}
+<section class="envoltorio pagina-estreita" style="padding-block:28px">
+  <div class="cartao">
+    <div class="status-grande">
+      {% if estado == 'cancelado' %}
+        <div class="icone erro" aria-hidden="true">✕</div>
+        <h1>Este link de download foi cancelado</h1>
+        <p>O pedido{% if numero %} {{ numero }}{% endif %} foi reembolsado ou estornado, e com isso o acesso ao kit foi cancelado. Se foi um engano, fale com a gente.</p>
+      {% elif estado == 'limite' %}
+        <div class="icone espera" aria-hidden="true">!</div>
+        <h1>Este link já foi usado {{ max_downloads }} vezes</h1>
+        <p>Por segurança, cada link vale para até {{ max_downloads }} downloads. Fale com a gente que mandamos um link novo.</p>
+      {% else %}
+        <div class="icone espera" aria-hidden="true">…</div>
+        <h1>Estamos preparando o arquivo</h1>
+        <p>O seu pagamento está confirmado e o link continua valendo. Tente de novo em alguns minutos ou fale com a gente.</p>
+        <div class="botoes">
+          <a class="botao principal" href="{{ request.path }}">Tentar de novo</a>
+        </div>
+      {% endif %}
+      <div class="botoes">
+        <a class="botao secundario" href="{{ wa_suporte }}" rel="noopener">Falar no WhatsApp</a>
+        <a class="botao secundario" href="mailto:{{ email_contato_kit }}">{{ email_contato_kit }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

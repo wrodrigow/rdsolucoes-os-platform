@@ -404,6 +404,19 @@ h1, h2, h3 { font-family: var(--fonte-tit); line-height: 1.2; text-wrap: balance
 .cartao-ferramenta p { margin: 0; color: var(--suave); font-size: 15px; }
 .cartao-ferramenta .botao { justify-self: start; margin-top: 6px; }
 
+/* página única: chamada do kit de laudo (produto pago, à parte das ferramentas grátis) */
+.secao-kit { padding-block: 10px 0; }
+.chamada-kit { display: grid; gap: 8px; background: var(--cartao); border: 1px solid var(--linha); border-left: 6px solid var(--link); border-radius: var(--raio); padding: 16px; }
+.chamada-kit h2 { font-size: 18px; }
+.chamada-kit p { margin: 0; color: var(--suave); font-size: 15px; max-width: 70ch; }
+.chamada-kit .selo-pago { justify-self: start; font-size: 12px; font-weight: 800; letter-spacing: .4px; padding: 4px 10px; border-radius: 999px; background: var(--alerta-bg); color: var(--alerta-txt); }
+.chamada-kit .botao { justify-self: start; }
+@media (min-width: 760px) {
+  .chamada-kit { grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: center; }
+  .chamada-kit > :not(.botao) { grid-column: 1; }
+  .chamada-kit .botao { grid-column: 2; grid-row: 1 / span 3; }
+}
+
 /* ------------------------------------------------------------------ orçamento e OS */
 .documento { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 14px 8px; }
 @media (min-width: 1000px) {

@@ -57,6 +57,11 @@ class Config:
     # este repositório é compartilhado/deployado.
     C6_STATEMENT_PASSWORD = os.environ.get("C6_STATEMENT_PASSWORD", "")
 
+    # Kit Laudo e Certificado de Caixa d'Água: caminho de um .zip comum (opcional).
+    # Vazio ou inexistente = app/private/kit_laudo/kit.bin (o .zip cifrado que vai no git),
+    # decifrado com KIT_LAUDO_CHAVE ou BLOG_API_TOKEN, lidos na hora em kit_service.
+    KIT_LAUDO_ARQUIVO = os.environ.get("KIT_LAUDO_ARQUIVO", "")
+
     # Upload
     MAX_CONTENT_LENGTH = 500 * 1024 * 1024  # 500 MB para .exe
     UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.dirname(__file__)), "app", "static", "downloads")

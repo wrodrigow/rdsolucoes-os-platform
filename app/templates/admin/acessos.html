@@ -13,7 +13,12 @@
   .ac-agora{display:inline-flex;align-items:center;gap:8px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:5px 12px;border-radius:999px;font-weight:600}
   .ac-agora i{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;box-shadow:0 0 0 3px rgba(16,185,129,.2)}
   .ac-cartoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
-  @media (max-width:1000px){.ac-cartoes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  /* cartão que sobra sozinho na última linha ocupa a linha inteira (7 cartões = 3 + 3 + 1) */
+  .ac-cartoes>.ac-cartao:last-child:nth-child(3n+1){grid-column:1/-1}
+  .ac-cartoes>.ac-cartao:last-child .ac-acoes{max-width:460px}
+  @media (max-width:1000px){.ac-cartoes{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ac-cartoes>.ac-cartao:last-child:nth-child(3n+1){grid-column:auto}
+    .ac-cartoes>.ac-cartao:last-child:nth-child(2n+1){grid-column:1/-1}}
   @media (max-width:640px){.ac-cartoes{grid-template-columns:1fr}}
   .ac-cartao{background:var(--adm-white);border:1px solid var(--adm-border);border-radius:var(--adm-radius);box-shadow:var(--adm-shadow);padding:18px;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--cor)}
   .ac-cartao h3{margin:0;font-size:.95rem;color:var(--adm-text);display:flex;justify-content:space-between;gap:8px}
@@ -146,7 +151,7 @@
 {% block extra_js %}
 <script>
 (function () {
-  const CORES = { site: '#0d7d8c', blog: '#7c3aed', ferramentas: '#f97316', sistema: '#1a5fa8', serralheria: '#be123c', sites: '#65a30d' };
+  const CORES = { site: '#0d7d8c', blog: '#7c3aed', ferramentas: '#f97316', sistema: '#1a5fa8', serralheria: '#be123c', sites: '#65a30d', kit: '#a16207' };
   const $ = id => document.getElementById(id);
   let periodo = '7', dados = null;
   try { const salvo = localStorage.getItem('ac-periodo'); if (salvo) periodo = salvo; } catch (e) {}
@@ -259,7 +264,7 @@
 
     const v = d.vendas;
     $('ac-vendas').innerHTML = `<span><i class="fa-solid fa-sack-dollar" style="color:#059669"></i> Vendas no período:</span>
-      <span>Pro das ferramentas <b>${num(v.pro)}</b></span><span>Sistema desktop <b>${num(v.desktop)}</b></span>
+      <span>Pro das ferramentas <b>${num(v.pro)}</b></span><span>Kit de laudo <b>${num(v.kit)}</b></span><span>Sistema desktop <b>${num(v.desktop)}</b></span>
       <span>Receita <b>${Number(v.receita || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'})}</b></span>`;
 
     $('ac-legenda').innerHTML = d.cartoes.map(c => `<span style="--cor:${CORES[c.chave]}"><i></i>${esc(c.nome)}</span>`).join('');
@@ -290,7 +295,8 @@
 
     $('ac-nota').textContent = `Robôs, prévias de link e verificações automáticas ficam de fora (${num(d.robos)} no período). "Visitantes" conta aparelhos e redes diferentes, então é um número aproximado. `
       + '"De onde vieram" conta só a primeira página que cada pessoa abriu no dia. Comparação: ' + d.comparacao + '. '
-      + 'Suas próprias visitas logado como admin não entram nas ferramentas nem no /sistema; nos outros sites, entram.'
+      + 'Suas próprias visitas logado como admin não entram nas ferramentas, no kit de laudo nem no /sistema; nos outros sites, entram. '
+      + 'No kit, "Vendas aprovadas" conta os pedidos pagos (mesmo de quem não voltou à página).'
       + (d.truncado ? ' Atenção: o período tem mais eventos do que o limite da consulta; os números podem estar incompletos.' : '');
   }
 

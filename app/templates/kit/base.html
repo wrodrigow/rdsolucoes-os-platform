@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Kit de laudo de caixa d'água | RD OS{% endblock %}</title>
+<meta name="description" content="{% block description %}{% endblock %}">
+{% block robots %}{% endblock %}
+{% block seo %}{% endblock %}
+<meta name="theme-color" content="#0c2340">
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='ferramentas/rd-icone.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='ferramentas/rd-icone.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='ferramentas/ferramentas.css') }}?v={{ versao_estatico('ferramentas.css') }}">
+<style>
+  /* Kit de laudo: complementos do ferramentas.css (mesmos tokens de cor, claro e escuro) */
+  .kl-abertura { padding-block: 24px 8px; }
+  .kl-abertura h1 { font-size: clamp(24px, 6vw, 38px); font-weight: 800; max-width: 24ch; }
+  .kl-abertura .lead { margin: 12px 0 0; color: var(--suave); max-width: 60ch; font-size: 17px; }
+  .kl-preco { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 18px; }
+  .kl-preco p { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .kl-preco b { font: 800 34px/1 var(--fonte-tit); }
+  .kl-preco span { color: var(--suave); }
+  .kl-publico { margin: 14px 0 0; font-size: 14px; color: var(--suave); }
+  .kl-aviso { margin: 14px 0 0; max-width: 62ch; padding-left: 10px; border-left: 3px solid var(--laranja);
+              font-size: 14px; line-height: 1.5; color: var(--suave); }
+  .cartao .kl-aviso { margin: 0 0 16px; }
+  .kl-intro { margin: 0 0 14px; max-width: 62ch; color: var(--suave); }
+  .kl-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: item; }
+  .kl-lista li { counter-increment: item; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start;
+                 background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 12px 14px; }
+  .kl-lista li::before { content: counter(item); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+                         background: var(--laranja); color: #1a0d03; font: 800 15px/1 var(--fonte-tit); }
+  .kl-marcadores { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 68ch; }
+  .kl-marcadores li { position: relative; padding-left: 26px; color: var(--suave); }
+  .kl-marcadores li::before { content: "✓"; position: absolute; left: 0; top: 0; font-weight: 800; color: var(--laranja); }
+  .kl-amostras { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); max-width: 980px; }
+  @media (min-width: 640px) { .kl-amostras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kl-amostra { display: block; min-width: 0; color: inherit; text-decoration: none; border-radius: 12px; }
+  .kl-amostra:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+  .kl-amostras figure { margin: 0; display: grid; gap: 8px; }
+  .kl-amostras img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--linha); background: #fff; box-shadow: var(--sombra); }
+  .kl-amostra:hover img { border-color: var(--laranja); }
+  .kl-amostras figcaption { display: grid; gap: 2px; font-size: 14px; overflow-wrap: anywhere; }
+  .kl-amostras figcaption b { font-weight: 700; }
+  .kl-ampliar { color: var(--link); font-size: 13px; text-decoration: underline; }
+  .kl-resumo { border: 1px solid var(--linha); border-radius: 12px; background: var(--cartao-2); padding: 14px 16px; }
+  .kl-resumo h3 { font-size: 16px; margin-bottom: 8px; }
+  .cartao .kl-resumo p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+  .cartao .kl-resumo p:last-child { margin-bottom: 0; }
+  .cartao .kl-resumo .kl-aviso { margin: 10px 0; }
+  .kl-texto p { margin: 0 0 10px; max-width: 68ch; color: var(--suave); }
+  .kl-vendedor p { margin: 0 0 6px; }
+  .kl-download { font-size: 18px; min-height: 56px; padding-inline: 28px; }
+  .kl-centro { text-align: center; }
+  .kl-centro .letra-miuda { max-width: 52ch; margin-inline: auto; }
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="topo">
+  <div class="envoltorio">
+    <a class="marca-topo" href="{{ url_for('kit.pagina') }}">
+      <img src="{{ url_for('static', filename='ferramentas/rd-icone.png') }}" alt="" width="34" height="31">
+      <span><b>RD OS</b><small>Kit de laudo</small></span>
+    </a>
+    <nav class="nav-topo" aria-label="Páginas">
+      <a href="{{ url_for('ferramentas.inicio') }}">Ferramentas grátis</a>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo">
+  {% with mensagens = get_flashed_messages(with_categories=true) %}
+  {% if mensagens %}
+  <div class="envoltorio">
+    <div class="avisos" role="status">
+      {% for categoria, mensagem in mensagens %}
+      <p class="aviso {{ categoria }}">{{ mensagem }}</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% endwith %}
+  {% block conteudo %}{% endblock %}
+</main>
+
+<footer class="rodape">
+  <div class="envoltorio">
+    <p>Kit vendido pela RD Soluções LTDA, São Bernardo do Campo – SP.</p>
+    <nav aria-label="Rodapé">
+      <a href="{{ url_for('ferramentas.termos') }}">Termos</a>
+      <a href="{{ url_for('main.privacidade') }}">Privacidade</a>
+      <a href="{{ wa_kit() }}" rel="noopener">Contato</a>
+    </nav>
+  </div>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

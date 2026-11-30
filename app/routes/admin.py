@@ -156,8 +156,14 @@ def pedidos():
         query = query.filter_by(user_id=user_id)
 
     pagination = query.order_by(Order.created_at.desc()).paginate(page=page, per_page=25, error_out=False)
+    # Kit de laudo: marca os pedidos do kit da página (downloads usados, link cancelado)
+    from ..models.kit import KitPedido
+    ids = [p.id for p in pagination.items]
+    kits = {kp.order_id: kp for kp in KitPedido.query.filter(KitPedido.order_id.in_(ids)).all()} if ids else {}
+    from ..services.kit_service import MAX_DOWNLOADS
     return render_template("admin/pedidos.html", pedidos=pagination.items,
-                           pagination=pagination, q=q, status_filter=status_filter)
+                           pagination=pagination, q=q, status_filter=status_filter,
+                           kits=kits, kit_max_downloads=MAX_DOWNLOADS)
 
 
 def _exportar_pedidos_csv():
@@ -178,12 +184,45 @@ def _exportar_pedidos_csv():
 @admin_required
 def reenviar_email(order_id):
     order = Order.query.get_or_404(order_id)
+    from ..services import kit_service as ks
+    if ks.eh_pedido_kit(order):
+        # Kit de laudo: reenvia o e-mail com o link de download (o mesmo link; cria se faltar)
+        if order.status != "approved":
+            flash(f"Pedido {order.numero_pedido} do kit não está aprovado: não há link para reenviar.", "warning")
+            return redirect(url_for("admin.pedidos"))
+        from ..services.email_service import enviar_kit_laudo
+        link = ks.liberar_kit(order)
+        ok = enviar_kit_laudo(order, order.user, link)
+        Log.registrar("kit_email_reenviado" if ok else "kit_email_falhou",
+                      f"order={order.numero_pedido} user={order.user.email} admin={current_user.email}",
+                      user_id=order.user_id)
+        if ok:
+            flash(f"E-mail do kit reenviado para {order.user.email} com o link de download.", "success")
+        else:
+            flash(f"Não consegui reenviar o e-mail do kit para {order.user.email}. Veja os logs.", "danger")
+        return redirect(url_for("admin.pedidos"))
     if order.status != "approved" or not order.license:
         flash("Pedido não aprovado ou sem licença.", "warning")
         return redirect(url_for("admin.pedidos"))
     from ..services.email_service import enviar_confirmacao_compra
     ok = enviar_confirmacao_compra(order, order.license, order.user)
     flash("E-mail reenviado!" if ok else "Erro ao reenviar e-mail.", "success" if ok else "danger")
+    return redirect(url_for("admin.pedidos"))
+
+
+@bp.route("/pedidos/<string:order_id>/kit-zerar-downloads", methods=["POST"])
+@admin_required
+def kit_zerar_downloads(order_id):
+    """Kit de laudo: o cliente atingiu o limite de downloads e pediu ajuda (suporte)."""
+    order = Order.query.get_or_404(order_id)
+    from ..services import kit_service as ks
+    antes = ks.zerar_downloads(order)
+    if antes is None:
+        flash("Este pedido não é do kit de laudo.", "warning")
+        return redirect(url_for("admin.pedidos"))
+    Log.registrar("kit_downloads_zerados",
+                  f"order={order.numero_pedido} antes={antes} admin={current_user.email}", user_id=order.user_id)
+    flash(f"Contador de downloads do pedido {order.numero_pedido} zerado (estava em {antes}).", "success")
     return redirect(url_for("admin.pedidos"))
 
 
@@ -953,7 +992,7 @@ def trafego_dados():
     # licença vendida) — a seção de vendas/receita, que é 100% baseada em
     # Order, só faz sentido para "Todos" (histórico é todo RD OS) ou "RD OS"
     # explicitamente. Ver PRODUTOS em models/traffic_event.py.
-    mostrar_vendas = produto in ("", "rd_os", "ferramentas")
+    mostrar_vendas = produto in ("", "rd_os", "ferramentas", "kit")
 
     eventos = (
         _por_produto(TrafficEvent.query).filter(TrafficEvent.created_at >= desde)
@@ -1073,12 +1112,16 @@ def trafego_dados():
         # Pedidos do Pro das ferramentas (R$ 10) são marcados em ferr_pedidos_pro:
         # "RD OS" mostra só o desktop, "Ferramentas online" só o Pro, "Todos" os dois.
         from ..models.ferramentas import FerrPedidoPro
+        from ..models.kit import KitPedido
         vendas_q = Order.query.filter(Order.status == "approved")
         pedidos_pro = db.session.query(FerrPedidoPro.order_id)
+        pedidos_kit = db.session.query(KitPedido.order_id)       # Kit de laudo (R$ 27), em kit_pedidos
         if produto == "rd_os":
-            vendas_q = vendas_q.filter(~Order.id.in_(pedidos_pro))
+            vendas_q = vendas_q.filter(~Order.id.in_(pedidos_pro), ~Order.id.in_(pedidos_kit))
         elif produto == "ferramentas":
             vendas_q = vendas_q.filter(Order.id.in_(pedidos_pro))
+        elif produto == "kit":
+            vendas_q = vendas_q.filter(Order.id.in_(pedidos_kit))
         vendas_aprovadas = vendas_q.order_by(Order.approved_at.desc()).all()
         total_vendas = len(vendas_aprovadas)
         receita_total = sum(float(o.valor) for o in vendas_aprovadas)
@@ -1199,11 +1242,21 @@ def _pedidos_de_teste_query():
     )
 
 
+def _logs_removiveis_query():
+    """Logs que a limpeza apaga. Ficam: "pagamento_duplicado" (cliente pagou duas vezes e
+    precisa de reembolso) e os do kit de laudo ("kit_*": e-mail que falhou, valor divergente,
+    arquivo que não decifrou, contador zerado...), que são o histórico de suporte das vendas do kit."""
+    return Log.query.filter(
+        Log.acao != "pagamento_duplicado",
+        ~Log.acao.startswith("kit_", autoescape=True),
+    )
+
+
 @bp.route("/manutencao/limpar-testes", methods=["GET", "POST"])
 @admin_required
 def limpar_testes():
     pedidos_teste = _pedidos_de_teste_query().order_by(Order.created_at.desc()).all()
-    total_logs = Log.query.count()
+    total_logs = _logs_removiveis_query().count()
     total_traffic_events = TrafficEvent.query.count()
 
     if request.method == "POST":
@@ -1211,8 +1264,7 @@ def limpar_testes():
             flash("Digite CONFIRMAR (em maiúsculas) para prosseguir com a limpeza.", "warning")
             return redirect(url_for("admin.limpar_testes"))
 
-        # "pagamento_duplicado" = cliente pagou duas vezes e precisa de reembolso: não some na limpeza
-        total_logs_removidos = Log.query.filter(Log.acao != "pagamento_duplicado").delete(synchronize_session=False)
+        total_logs_removidos = _logs_removiveis_query().delete(synchronize_session=False)
         total_traffic_removidos = TrafficEvent.query.delete()
 
         keys_liberadas = 0

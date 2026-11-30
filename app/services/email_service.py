@@ -168,6 +168,37 @@ def enviar_confirmacao_pro(order, user, set_password_url=None):
         return False
 
 
+def enviar_kit_laudo(order, user, link):
+    """E-mail da compra do Kit Laudo e Certificado de Caixa d'Água: link de download.
+    Sem link de senha: o kit não precisa de login."""
+    try:
+        from ..models.site_config import SiteConfig
+        from .kit_service import (AVISO_KIT, EMAIL_CONTATO_KIT, ITENS_KIT, MAX_DOWNLOADS, TERMOS_ANCORA_KIT,
+                                  link_whatsapp_kit)
+        base_url = current_app.config["BASE_URL"].rstrip("/")
+        mail_footer = SiteConfig.get("mail_footer") or "RD Soluções — rdsolucoes.eco.br"
+        return send_email(
+            to=user.email,
+            subject=f"Seu kit de laudo de caixa d'água está liberado — pedido {order.numero_pedido}",
+            template="emails/kit_laudo.html",
+            user=user,
+            order=order,
+            link=link,
+            max_downloads=MAX_DOWNLOADS,
+            itens_kit=ITENS_KIT,
+            aviso_kit=AVISO_KIT,
+            base_url=base_url,
+            termos_url=f"{base_url}/ferramentas/termos#{TERMOS_ANCORA_KIT}",
+            suporte_email=EMAIL_CONTATO_KIT,       # contato do kit (não o site_email_contato do site)
+            mail_footer=mail_footer,
+            # 1ª linha da mensagem = origem do contato (regra dos links wa.me da RD)
+            whatsapp_url=link_whatsapp_kit(f"Comprei o kit (pedido {order.numero_pedido}) e preciso de ajuda."),
+        )
+    except Exception as e:
+        current_app.logger.error(f"Erro em enviar_kit_laudo para {user.email}: {e}")
+        return False
+
+
 def enviar_recuperacao_senha(user, token):
     from ..models.site_config import SiteConfig
     base_url = current_app.config["BASE_URL"]

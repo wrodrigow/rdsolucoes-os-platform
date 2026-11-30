@@ -1,0 +1,69 @@
+{% extends "kit/base.html" %}
+
+{% block title %}{% if estado == 'aprovado' %}Kit liberado{% elif estado == 'falha' %}Pagamento não concluído{% elif estado == 'reembolsado' %}Pedido reembolsado{% else %}Pagamento em análise{% endif %} | RD OS{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">
+{% if order and estado == 'pendente' %}<meta http-equiv="refresh" content="15">{% endif %}{% endblock %}
+
+{% block conteudo %}
+<section class="envoltorio pagina-estreita" style="padding-block:28px">
+  <div class="cartao">
+    {% if estado == 'aprovado' %}
+      <div class="status-grande">
+        <div class="icone" aria-hidden="true">✓</div>
+        <h1>Pagamento confirmado! Seu kit está liberado.</h1>
+        {% if order %}<p class="letra-miuda">Pedido {{ order.numero_pedido }}</p>{% endif %}
+      </div>
+      {% if link %}
+        <div class="kl-centro">
+          <div class="botoes">
+            <a class="botao principal kl-download" href="{{ link }}">Baixar o kit</a>
+          </div>
+          <p class="letra-miuda" style="margin-top:12px">Também enviamos o link para <strong>{{ email_mascarado }}</strong>. Ele vale para até {{ max_downloads }} downloads: baixe e guarde o arquivo .zip no celular ou no computador.</p>
+          <p class="letra-miuda" style="margin-top:8px">Os modelos abrem no Word, no Google Docs e no LibreOffice.</p>
+        </div>
+      {% else %}
+        <p style="text-align:center">Enviamos o link de download para <strong>{{ email_mascarado or 'o seu e-mail' }}</strong>. Se não chegar em alguns minutos, olhe o spam ou as promoções.</p>
+        <div class="botoes">
+          <a class="botao secundario" href="{{ wa_suporte }}" rel="noopener">Não recebi — chamar no WhatsApp</a>
+        </div>
+      {% endif %}
+
+    {% elif estado == 'reembolsado' %}
+      <div class="status-grande">
+        <div class="icone erro" aria-hidden="true">✕</div>
+        <h1>Este pedido foi reembolsado</h1>
+        <p>O valor foi devolvido e o link de download foi cancelado. Se foi um engano, fale com a gente.</p>
+        <div class="botoes">
+          <a class="botao secundario" href="{{ wa_suporte }}" rel="noopener">Falar no WhatsApp</a>
+          <a class="botao secundario" href="{{ url_for('kit.pagina') }}">Ver o kit</a>
+        </div>
+      </div>
+
+    {% elif estado == 'falha' %}
+      <div class="status-grande">
+        <div class="icone erro" aria-hidden="true">✕</div>
+        <h1>O pagamento não foi concluído</h1>
+        <p>Nada foi cobrado. Você pode tentar de novo com Pix ou com outro cartão.</p>
+        <div class="botoes">
+          <a class="botao principal" href="{{ url_for('kit.pagina') }}#comprar">Tentar de novo</a>
+        </div>
+      </div>
+
+    {% else %}
+      <div class="status-grande">
+        <div class="icone espera" aria-hidden="true">…</div>
+        <h1>Pagamento em análise</h1>
+        {% if order %}
+        <p>Assim que o Mercado Pago confirmar, o download aparece nesta página e o link chega no e-mail <strong>{{ email_mascarado }}</strong>. Esta página se atualiza sozinha.</p>
+        <p class="letra-miuda">Pedido {{ order.numero_pedido }}. No Pix, a aprovação costuma ser na hora, assim que você paga; no cartão, pode levar alguns minutos.</p>
+        {% else %}
+        <p>Não encontrei o seu pedido nesta página, mas isso não afeta o pagamento. Quando for confirmado, o link de download chega no seu e-mail.</p>
+        {% endif %}
+        <div class="botoes">
+          <a class="botao secundario" href="{{ request.full_path }}">Atualizar agora</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

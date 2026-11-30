@@ -57,6 +57,17 @@
   {% endfor %}
 </section>
 
+{% if kit_preco_fmt %}
+<section class="envoltorio secao-kit" aria-labelledby="chamada-kit-titulo">
+  <aside class="chamada-kit">
+    <span class="selo-pago">Kit pago · {{ kit_preco_fmt }}</span>
+    <h2 id="chamada-kit-titulo">Modelos de laudo e certificado de caixa d'água</h2>
+    <p>Para quem faz limpeza ou reparo de caixa d'água: laudo, certificado, relatório, checklist e comunicado em Word e PDF, por pagamento único.</p>
+    <a class="botao secundario" href="{{ url_for('kit.pagina', o='hub-ferramentas') }}">Ver o kit</a>
+  </aside>
+</section>
+{% endif %}
+
 {% if not tem_pro_atual %}
 <section class="envoltorio secao">
   <aside class="upsell" id="pro">
