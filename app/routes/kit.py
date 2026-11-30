@@ -101,6 +101,26 @@ def _json_ld(canonical, og_image, preco):
             "availability": "https://schema.org/InStock",
             "url": canonical,
             "seller": {"@type": "Organization", "name": "RD Soluções"},
+            # Produto digital: entrega na hora, sem frete, no Brasil.
+            "shippingDetails": {
+                "@type": "OfferShippingDetails",
+                "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "BRL"},
+                "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "BR"},
+                "deliveryTime": {
+                    "@type": "ShippingDeliveryTime",
+                    "handlingTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY"},
+                    "transitTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY"},
+                },
+            },
+            # Desistência em 7 dias com devolução integral (CDC, art. 49), como na página e nos termos.
+            "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "BR",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+                "merchantReturnDays": 7,
+                "returnFees": "https://schema.org/FreeReturn",
+                "refundType": "https://schema.org/FullRefund",
+            },
         },
     }
 
