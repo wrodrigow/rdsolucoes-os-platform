@@ -219,7 +219,7 @@ def _seed_initial_data(app):
 
     defaults = {
         "site_nome": "RD Soluções OS",
-        "site_email_contato": "contato@rdsolucoes.com.br",
+        "site_email_contato": "contato@rdsolucoes.eco.br",
         "site_telefone": "(11) 94157-9827",
         "site_whatsapp": "5511941579827",
         "hero_headline": "Chega de Bagunça. Gerencie Sua Empresa com Profissionalismo.",
@@ -234,6 +234,12 @@ def _seed_initial_data(app):
     }
     for k, v in defaults.items():
         SiteConfig.set_if_missing(k, v)
+
+    # O padrão antigo gravava o e-mail com o domínio errado (.com.br). Corrige só
+    # esse valor exato (30/11/2026, pedido do Rodrigo); outro e-mail escolhido no
+    # admin não é tocado.
+    if SiteConfig.get("site_email_contato") == "contato@rdsolucoes.com.br":
+        SiteConfig.set("site_email_contato", "contato@rdsolucoes.eco.br")
 
     # Versão inicial do download
     if not Download.query.first():
