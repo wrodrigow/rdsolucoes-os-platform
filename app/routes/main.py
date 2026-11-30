@@ -153,6 +153,15 @@ def health():
     return jsonify({"status": "ok"}), 200
 
 
+@bp.route("/google406f49718ddc28fe.html")
+def google_search_console():
+    """Verificação da propriedade https://rdos.rdsolucoes.eco.br/ no Google Search
+    Console (conta do Rodrigo, 30/11/2026). Não remover: o Google confere de tempos
+    em tempos e a propriedade perde a verificação sem este arquivo."""
+    from flask import Response
+    return Response("google-site-verification: google406f49718ddc28fe.html", mimetype="text/html")
+
+
 @bp.route("/robots.txt")
 def robots():
     from flask import Response
